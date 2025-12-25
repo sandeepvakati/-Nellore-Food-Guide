@@ -1,0 +1,46 @@
+{% extends 'food/base.html' %}
+
+{% block title %}My Favorites - Nellore Food{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="mb-4">
+        <h2><i class="bi bi-heart-fill text-danger"></i> My Favorite Foods</h2>
+        <p class="text-muted">Your saved food items from Nellore</p>
+    </div>
+
+    {% if favorites %}
+    <div class="row">
+        {% for fav in favorites %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-danger shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-danger">{{ fav.food_name }}</h5>
+                    <span class="badge bg-secondary">{{ fav.food_category }}</span>
+                    <p class="text-muted small mt-2">
+                        <i class="bi bi-clock"></i> Added {{ fav.added_at|date:"M d, Y" }}
+                    </p>
+                    <form method="post" action="{% url 'food:favorites' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="food_name" value="{{ fav.food_name }}">
+                        <input type="hidden" name="action" value="remove">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash"></i> Remove
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <h5><i class="bi bi-info-circle"></i> No favorites yet!</h5>
+        <p class="mb-0">Start adding your favorite Nellore foods to see them here.</p>
+        <a href="{% url 'food:index' %}" class="btn btn-primary mt-3">
+            <i class="bi bi-search"></i> Discover Food
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

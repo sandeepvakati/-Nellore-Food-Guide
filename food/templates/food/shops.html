@@ -1,0 +1,98 @@
+{% extends 'food/base.html' %}
+
+{% block title %}Food Shops & Locations - Nellore Food{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="mb-4">
+        <a href="{% url 'food:index' %}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> Back to Home
+        </a>
+    </div>
+
+    <div class="text-center mb-5">
+        <h2><i class="bi bi-shop text-primary"></i> Food Shops & Locations</h2>
+        <p class="lead text-muted">Discover {{ total_shops }} popular food spots in Nellore</p>
+    </div>
+
+    <div class="row">
+        {% for shop in shops %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 border-0 shadow shop-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-geo-alt-fill"></i> {{ shop.name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3">
+                        <i class="bi bi-pin-map"></i> {{ shop.full_address }}
+                    </p>
+
+                    <div class="mb-3">
+                        <strong>Categories:</strong><br>
+                        {% for cat in shop.categories %}
+                        <span class="badge 
+                                    {% if cat == 'non-veg' %}bg-danger
+                                    {% elif cat == 'veg' %}bg-success
+                                    {% elif cat == 'sweet' %}bg-warning text-dark
+                                    {% elif cat == 'snacks' %}bg-info
+                                    {% else %}bg-secondary
+                                    {% endif %} me-1">
+                            {{ cat|title }}
+                        </span>
+                        {% endfor %}
+                    </div>
+
+                    <p class="mb-2">
+                        <strong><i class="bi bi-basket"></i> {{ shop.food_count }} item(s) available</strong>
+                    </p>
+
+                    <hr>
+
+                    <p class="mb-2"><strong>Popular Items:</strong></p>
+                    <ul class="list-unstyled">
+                        {% for food in shop.foods|slice:":3" %}
+                        <li class="mb-1">
+                            <small>
+                                🍽️ {{ food.name }}
+                                <span class="text-success">{{ food.price_range }}</span>
+                            </small>
+                        </li>
+                        {% endfor %}
+                        {% if shop.food_count > 3 %}
+                        <li><small class="text-muted">+{{ shop.food_count|add:"-3" }} more...</small></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div class="card-footer bg-light">
+                    {% if shop.foods.0.timings %}
+                    <small class="text-muted">
+                        <i class="bi bi-clock"></i> {{ shop.foods.0.timings }}
+                    </small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <h5><i class="bi bi-info-circle"></i> No shops found</h5>
+                <p class="mb-0">Shop data is being updated. Check back soon!</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .shop-card {
+        transition: all 0.3s ease;
+    }
+
+    .shop-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15) !important;
+    }
+</style>
+{% endblock %}
